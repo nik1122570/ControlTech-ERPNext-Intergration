@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bmg_controltech"
+version = "0.1.0"
+description = "Cloud-native Controltech integration for Frappe v15"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["requests>=2.31,<3", "tzdata>=2024.1"]
+
+[tool.setuptools.packages.find]
+include = ["bmg_controltech*"]
+
+[tool.setuptools.package-data]
+bmg_controltech = ["*.json", "*.txt", "**/*.json"]
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<16.0.0"
+erpnext = ">=15.0.0,<16.0.0"

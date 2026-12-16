@@ -1,0 +1,56 @@
+{
+  "doctype": "DocType",
+  "name": "Controltech Integration Run",
+  "module": "BMG Controltech",
+  "custom": 0,
+  "fields": [
+    {
+      "fieldname": "job_kind",
+      "fieldtype": "Data",
+      "label": "Job Kind",
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Data",
+      "label": "Status",
+      "read_only": 1
+    },
+    {
+      "fieldname": "activity_date",
+      "fieldtype": "Date",
+      "label": "Activity Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "verified_count",
+      "fieldtype": "Int",
+      "label": "Verified Count",
+      "read_only": 1
+    },
+    {
+      "fieldname": "finished_at",
+      "fieldtype": "Datetime",
+      "label": "Finished At",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 0,
+      "create": 0,
+      "delete": 0,
+      "report": 1
+    }
+  ],
+  "autoname": "hash",
+  "field_order": [
+    "job_kind",
+    "status",
+    "activity_date",
+    "verified_count",
+    "finished_at"
+  ]
+}

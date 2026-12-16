@@ -1,0 +1,536 @@
+[
+  {
+    "doctype": "DocType",
+    "name": "Controltech Activity Interval",
+    "module": "BMG Controltech",
+    "custom": 1,
+    "fields": [
+      {
+        "fieldname": "sensor_name",
+        "fieldtype": "Data",
+        "label": "Sensor Name",
+        "read_only": 1
+      },
+      {
+        "fieldname": "begin_epoch",
+        "fieldtype": "Int",
+        "label": "Begin Epoch",
+        "read_only": 1
+      },
+      {
+        "fieldname": "end_epoch",
+        "fieldtype": "Int",
+        "label": "End Epoch",
+        "read_only": 1
+      },
+      {
+        "fieldname": "begin_local",
+        "fieldtype": "Datetime",
+        "label": "Begin Local",
+        "read_only": 1
+      },
+      {
+        "fieldname": "end_local",
+        "fieldtype": "Datetime",
+        "label": "End Local",
+        "read_only": 1
+      },
+      {
+        "fieldname": "duration_seconds",
+        "fieldtype": "Int",
+        "label": "Duration Seconds",
+        "read_only": 1
+      },
+      {
+        "fieldname": "vendor_duration",
+        "fieldtype": "Data",
+        "label": "Vendor Duration",
+        "read_only": 1
+      },
+      {
+        "fieldname": "mileage",
+        "fieldtype": "Data",
+        "label": "Mileage",
+        "read_only": 1
+      },
+      {
+        "fieldname": "max_speed",
+        "fieldtype": "Data",
+        "label": "Max Speed",
+        "read_only": 1
+      },
+      {
+        "fieldname": "activations_count",
+        "fieldtype": "Data",
+        "label": "Activations Count",
+        "read_only": 1
+      },
+      {
+        "fieldname": "adjusted_mileage",
+        "fieldtype": "Data",
+        "label": "Adjusted Mileage",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_row",
+        "fieldtype": "Long Text",
+        "label": "Source Row",
+        "read_only": 1
+      }
+    ],
+    "permissions": [],
+    "istable": 1
+  },
+  {
+    "doctype": "DocType",
+    "name": "Machine Location",
+    "module": "BMG Controltech",
+    "custom": 1,
+    "fields": [
+      {
+        "fieldname": "controltech_unit_id",
+        "fieldtype": "Data",
+        "label": "Controltech Unit Id",
+        "read_only": 1,
+        "unique": 1,
+        "reqd": 1
+      },
+      {
+        "fieldname": "machine_name",
+        "fieldtype": "Data",
+        "label": "Machine Name",
+        "read_only": 1
+      },
+      {
+        "fieldname": "fleet_group",
+        "fieldtype": "Data",
+        "label": "Fleet Group",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source",
+        "fieldtype": "Data",
+        "label": "Source",
+        "read_only": 1
+      },
+      {
+        "fieldname": "has_position",
+        "fieldtype": "Check",
+        "label": "Has Position",
+        "read_only": 1
+      },
+      {
+        "fieldname": "latitude",
+        "fieldtype": "Float",
+        "label": "Latitude",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "longitude",
+        "fieldtype": "Float",
+        "label": "Longitude",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "position_time",
+        "fieldtype": "Datetime",
+        "label": "Position Time",
+        "read_only": 1
+      },
+      {
+        "fieldname": "speed_kph",
+        "fieldtype": "Float",
+        "label": "Speed Kph",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "position_epoch",
+        "fieldtype": "Int",
+        "label": "Position Epoch",
+        "read_only": 1
+      },
+      {
+        "fieldname": "last_successful_sync",
+        "fieldtype": "Datetime",
+        "label": "Last Successful Sync",
+        "read_only": 1
+      },
+      {
+        "fieldname": "sync_epoch",
+        "fieldtype": "Int",
+        "label": "Sync Epoch",
+        "read_only": 1
+      },
+      {
+        "fieldname": "sync_note",
+        "fieldtype": "Small Text",
+        "label": "Sync Note",
+        "read_only": 1
+      }
+    ],
+    "permissions": [
+      {
+        "role": "System Manager",
+        "read": 1,
+        "write": 0,
+        "create": 0,
+        "delete": 0,
+        "report": 1
+      }
+    ],
+    "autoname": "field:controltech_unit_id"
+  },
+  {
+    "doctype": "DocType",
+    "name": "Controltech Daily Activity",
+    "module": "BMG Controltech",
+    "custom": 1,
+    "fields": [
+      {
+        "fieldname": "activity_key",
+        "fieldtype": "Data",
+        "label": "Activity Key",
+        "read_only": 1,
+        "unique": 1,
+        "reqd": 1
+      },
+      {
+        "fieldname": "unit_id",
+        "fieldtype": "Data",
+        "label": "Unit Id",
+        "read_only": 1
+      },
+      {
+        "fieldname": "machine_name",
+        "fieldtype": "Data",
+        "label": "Machine Name",
+        "read_only": 1
+      },
+      {
+        "fieldname": "activity_date",
+        "fieldtype": "Date",
+        "label": "Activity Date",
+        "read_only": 1
+      },
+      {
+        "fieldname": "equipment_machine",
+        "fieldtype": "Data",
+        "label": "Equipment Machine",
+        "read_only": 1
+      },
+      {
+        "fieldname": "mapping_status",
+        "fieldtype": "Data",
+        "label": "Mapping Status",
+        "read_only": 1
+      },
+      {
+        "fieldname": "activity_status",
+        "fieldtype": "Data",
+        "label": "Activity Status",
+        "read_only": 1
+      },
+      {
+        "fieldname": "duration_available",
+        "fieldtype": "Check",
+        "label": "Duration Available",
+        "read_only": 1
+      },
+      {
+        "fieldname": "working_seconds",
+        "fieldtype": "Int",
+        "label": "Working Seconds",
+        "read_only": 1
+      },
+      {
+        "fieldname": "working_hours",
+        "fieldtype": "Float",
+        "label": "Working Hours",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "interval_count",
+        "fieldtype": "Int",
+        "label": "Interval Count",
+        "read_only": 1
+      },
+      {
+        "fieldname": "sensor_names",
+        "fieldtype": "Small Text",
+        "label": "Sensor Names",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_timezone",
+        "fieldtype": "Data",
+        "label": "Source Timezone",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_semantics",
+        "fieldtype": "Small Text",
+        "label": "Source Semantics",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_resource",
+        "fieldtype": "Data",
+        "label": "Source Resource",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_template",
+        "fieldtype": "Data",
+        "label": "Source Template",
+        "read_only": 1
+      },
+      {
+        "fieldname": "run_id",
+        "fieldtype": "Data",
+        "label": "Run Id",
+        "read_only": 1
+      },
+      {
+        "fieldname": "extracted_at",
+        "fieldtype": "Datetime",
+        "label": "Extracted At",
+        "read_only": 1
+      },
+      {
+        "fieldname": "intervals",
+        "fieldtype": "Table",
+        "label": "Intervals",
+        "read_only": 1,
+        "options": "Controltech Activity Interval"
+      },
+      {
+        "fieldname": "source_rows",
+        "fieldtype": "Long Text",
+        "label": "Source Rows",
+        "read_only": 1
+      }
+    ],
+    "permissions": [
+      {
+        "role": "System Manager",
+        "read": 1,
+        "write": 0,
+        "create": 0,
+        "delete": 0,
+        "report": 1
+      }
+    ],
+    "autoname": "field:activity_key"
+  },
+  {
+    "doctype": "DocType",
+    "name": "Automatic Fleet Tracker",
+    "module": "BMG Controltech",
+    "custom": 1,
+    "fields": [
+      {
+        "fieldname": "source_activity",
+        "fieldtype": "Link",
+        "label": "Source Activity",
+        "read_only": 1,
+        "options": "Controltech Daily Activity",
+        "unique": 1,
+        "reqd": 1
+      },
+      {
+        "fieldname": "unit_id",
+        "fieldtype": "Data",
+        "label": "Unit Id",
+        "read_only": 1
+      },
+      {
+        "fieldname": "tracking_date",
+        "fieldtype": "Date",
+        "label": "Tracking Date",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_date",
+        "fieldtype": "Date",
+        "label": "Source Date",
+        "read_only": 1
+      },
+      {
+        "fieldname": "machine_name",
+        "fieldtype": "Data",
+        "label": "Machine Name",
+        "read_only": 1
+      },
+      {
+        "fieldname": "equipment_machine",
+        "fieldtype": "Data",
+        "label": "Equipment Machine",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_extracted_at",
+        "fieldtype": "Datetime",
+        "label": "Source Extracted At",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_timezone",
+        "fieldtype": "Data",
+        "label": "Source Timezone",
+        "read_only": 1
+      },
+      {
+        "fieldname": "mapping_status",
+        "fieldtype": "Data",
+        "label": "Mapping Status",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_activity_status",
+        "fieldtype": "Data",
+        "label": "Source Activity Status",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_semantics",
+        "fieldtype": "Small Text",
+        "label": "Source Semantics",
+        "read_only": 1
+      },
+      {
+        "fieldname": "source_run_id",
+        "fieldtype": "Data",
+        "label": "Source Run Id",
+        "read_only": 1
+      },
+      {
+        "fieldname": "gps_hours_known",
+        "fieldtype": "Check",
+        "label": "Gps Hours Known",
+        "read_only": 1
+      },
+      {
+        "fieldname": "working_seconds",
+        "fieldtype": "Int",
+        "label": "Working Seconds",
+        "read_only": 1
+      },
+      {
+        "fieldname": "gps_hours",
+        "fieldtype": "Float",
+        "label": "Gps Hours",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "first_activity_at",
+        "fieldtype": "Datetime",
+        "label": "First Activity At",
+        "read_only": 1
+      },
+      {
+        "fieldname": "last_activity_at",
+        "fieldtype": "Datetime",
+        "label": "Last Activity At",
+        "read_only": 1
+      },
+      {
+        "fieldname": "starting_location",
+        "fieldtype": "Small Text",
+        "label": "Starting Location",
+        "read_only": 1
+      },
+      {
+        "fieldname": "ending_location",
+        "fieldtype": "Small Text",
+        "label": "Ending Location",
+        "read_only": 1
+      },
+      {
+        "fieldname": "mileage_known",
+        "fieldtype": "Check",
+        "label": "Mileage Known",
+        "read_only": 1
+      },
+      {
+        "fieldname": "mileage",
+        "fieldtype": "Float",
+        "label": "Mileage",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "physical_hours_known",
+        "fieldtype": "Check",
+        "label": "Physical Hours Known",
+        "read_only": 1
+      },
+      {
+        "fieldname": "physical_hours",
+        "fieldtype": "Float",
+        "label": "Physical Hours",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "variance_available",
+        "fieldtype": "Check",
+        "label": "Variance Available",
+        "read_only": 1
+      },
+      {
+        "fieldname": "variance_hours",
+        "fieldtype": "Float",
+        "label": "Variance Hours",
+        "read_only": 1,
+        "precision": "9"
+      },
+      {
+        "fieldname": "variance_direction",
+        "fieldtype": "Data",
+        "label": "Variance Direction",
+        "read_only": 1
+      },
+      {
+        "fieldname": "data_quality",
+        "fieldtype": "Small Text",
+        "label": "Data Quality",
+        "read_only": 1
+      },
+      {
+        "fieldname": "last_synced_at",
+        "fieldtype": "Datetime",
+        "label": "Last Synced At",
+        "read_only": 1
+      },
+      {
+        "fieldname": "status",
+        "fieldtype": "Data",
+        "label": "Status",
+        "read_only": 0
+      },
+      {
+        "fieldname": "reason",
+        "fieldtype": "Small Text",
+        "label": "Reason",
+        "read_only": 0
+      }
+    ],
+    "permissions": [
+      {
+        "role": "System Manager",
+        "read": 1,
+        "write": 0,
+        "create": 0,
+        "delete": 0,
+        "report": 1
+      }
+    ],
+    "autoname": "field:source_activity",
+    "is_submittable": 1
+  }
+]

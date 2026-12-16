@@ -1,0 +1,85 @@
+{
+  "doctype": "DocType",
+  "name": "Controltech Integration Settings",
+  "module": "BMG Controltech",
+  "custom": 0,
+  "fields": [
+    {
+      "fieldname": "enabled",
+      "fieldtype": "Check",
+      "label": "Enabled",
+      "read_only": 0,
+      "default": "0"
+    },
+    {
+      "fieldname": "location_token",
+      "fieldtype": "Password",
+      "label": "Location Token",
+      "read_only": 0
+    },
+    {
+      "fieldname": "report_token",
+      "fieldtype": "Password",
+      "label": "Report Token",
+      "read_only": 0
+    },
+    {
+      "fieldname": "report_resource_id",
+      "fieldtype": "Data",
+      "label": "Report Resource Id",
+      "read_only": 0
+    },
+    {
+      "fieldname": "report_group_id",
+      "fieldtype": "Data",
+      "label": "Report Group Id",
+      "read_only": 0
+    },
+    {
+      "fieldname": "start_date",
+      "fieldtype": "Date",
+      "label": "Start Date",
+      "read_only": 0
+    },
+    {
+      "fieldname": "catchup_days",
+      "fieldtype": "Int",
+      "label": "Catchup Days",
+      "read_only": 0,
+      "default": "7"
+    },
+    {
+      "fieldname": "last_locations_success",
+      "fieldtype": "Datetime",
+      "label": "Last Locations Success",
+      "read_only": 1
+    },
+    {
+      "fieldname": "last_activity_success",
+      "fieldtype": "Datetime",
+      "label": "Last Activity Success",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 0
+    }
+  ],
+  "issingle": 1,
+  "field_order": [
+    "enabled",
+    "location_token",
+    "report_token",
+    "report_resource_id",
+    "report_group_id",
+    "start_date",
+    "catchup_days",
+    "last_locations_success",
+    "last_activity_success"
+  ]
+}

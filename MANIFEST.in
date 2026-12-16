@@ -1,0 +1,3 @@
+include README.md LICENSE
+recursive-include bmg_controltech *.json *.txt *.py
+recursive-include tests *.py

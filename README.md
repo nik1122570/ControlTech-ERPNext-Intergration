@@ -1,0 +1,128 @@
+# BMG Controltech — Frappe v15 custom app
+
+**NOT DEPLOYED. Windows jobs remain unchanged.** This repository is an installable
+application, not proof of an installed or running Frappe Cloud integration.
+No production reads/writes, cutover, scheduler changes or credential migration are
+performed by the local test suite. GitHub Actions only tests/builds packages.
+
+## What runs on the server
+
+- Frappe scheduler enqueues locations every five minutes, on the long worker.
+- Hourly activity readiness checks release the previous completed day at **06:00
+  Africa/Dar_es_Salaam (EAT)**, never the current day. Scheduler/queue latency can
+  delay execution. Before 06:00, older eligible missing days may still be retried.
+- One missing day per hourly execution, oldest first in a configurable 1–31-day
+  rolling window (default 7), no earlier than Start Date. Completion records, not
+  a high-water mark, identify holes. Failed days retry next hourly run. Missing
+  days older than the window require an explicitly reviewed window/start change.
+- Both workers share a site-namespaced Redis lock. Jobs time out at 30 minutes;
+  locks expire after 35 minutes if the process dies. Queue IDs deduplicate jobs.
+- All units accessible to the selected token are paginated. A group identifier
+  supplies report context, **not** the inventory limit. Template 8 receives the
+  explicit complete unit ID list. Membership changes/duplicates abort extraction.
+- Writes use stable external keys and compare every intended value after reading
+  the document back. Source activity, interval rows, draft projection and completion
+  marker commit together; failure rolls back the whole transaction.
+
+## Data semantics and compatibility
+
+The source is template 8 `unit_group_digital_sensors`, Working digital-sensor
+activation, **not ignition, billable or independently measured physical hours**.
+Durations retain seconds and fractional hours. String and dictionary report cells
+are supported. Child counts, unit identity, day bounds and raw grand totals are
+checked. Absent rows abort the day's completion; no activation is not invented
+zero. Availability flags distinguish missing numeric values from database zero.
+A missing GPS fix retains the previous device timestamp and last-known position.
+
+Uses the existing Machine Location, Controltech Daily Activity, Controltech
+Activity Interval and Automatic Fleet Tracker field names. Registration matching
+normalizes case/spacing only; collisions remain Ambiguous with no equipment link.
+Equipment Machine is an external dependency: install the site's owning app before
+enabling activity. No fake Equipment Machine master is created. On a new site the
+compatibility schemas use Data equipment references so installation can remain
+disabled until that dependency is available; existing Link fields are preserved.
+
+Install/migrate creates **only missing** compatibility DocTypes from a curated
+schema and validates existing field types/naming without overwriting them. It does
+not replace the standard Fleet Tracker, operation logs, settings, permissions or
+Server Scripts. Incompatible schemas fail explicitly for operator review.
+Fresh compatibility records are System Manager-readable only; grant any additional
+read roles after an access review. Existing audience permissions are untouched.
+
+There are deliberately **no document-event hooks**. Integration writes directly
+persist only these integration-owned records, bypassing existing source Server
+Script hooks to avoid a second projector. The app performs its own verified
+projection in the same transaction. Existing scripts remain active for other
+writers and existing live behavior is unchanged until cutover. Review this direct
+persistence policy on staging: it also bypasses custom document validations.
+Submitted/cancelled targets are never rewritten; a differing submitted projection
+blocks day completion and needs human review. No automation submits documents.
+Manual physical hours, operational status, reason, company, billing, standard
+Fleet Tracker and business operation hours are never updated by this app.
+
+## Frappe Cloud deployment and cutover
+
+1. Review source and deploy to a **staging site first**. Use a Frappe Cloud bench
+   capable of custom apps, with Frappe/ERPNext v15 and a running long worker/Redis.
+   Add this Git repository as a custom app, build the bench and install
+   `bmg_controltech` on the chosen site through Cloud's supported app workflow.
+   The repository itself and CI do not install the app on a tenant.
+2. Migrate. For a self-managed staging Bench the equivalents are:
+   ```sh
+   bench get-app <reviewed-repository-url>
+   bench --site <staging-site> install-app bmg_controltech
+   bench --site <staging-site> migrate
+   ```
+   No Frappe/ERPNext framework is vendored or pip-installed by this application.
+3. Confirm site timezone is `Africa/Dar_es_Salaam`. Install the external Equipment
+   Machine app/schema and review registration mappings. Inspect compatibility
+   schema checks; never resolve failures by overwriting live DocTypes blindly.
+4. Open **Controltech Integration Settings** as System Manager. Enabled defaults
+   **off**. Enter Location Token and Report Token separately in Password fields,
+   plus the authorized report resource and group IDs, Start Date and Catchup Days.
+   IDs/tokens have no production defaults. Report token needs inventory, sensor and
+   template execution rights over the complete intended fleet. Tokens are read
+   server-side with `get_password`; retain the site's encryption key securely.
+5. On staging only, enable, run the scheduler/worker and inspect **Controltech
+   Integration Run**. Confirm a Completed location batch and activity day, counts,
+   every source/interval/projection readback, unknown flags and a repeat run without
+   duplicates. Check submitted target behavior, insufficient rights, partial vendor
+   data, stopped worker, recovery, timezone boundary and existing-script coexistence.
+6. Production cutover is a **separate authorized maintenance action**: take a
+   backup, deploy/migrate with Enabled off, pause the old Windows jobs and wait for
+   any in-flight run, then enter credentials and enable the server app. Do not run
+   both writers concurrently: the Redis lock cannot lock an external Windows job.
+   Verify actual scheduled execution and readbacks before declaring PC independence.
+7. Rollback: disable this app first and wait for running workers, then explicitly
+   re-enable the previous Windows jobs if required. Do not delete telemetry, logs,
+   or source schemas to roll back. Disabling does not cancel an already running job.
+
+**Nothing here disables or changes the existing Windows jobs.** A working cloud
+scheduler must be demonstrated before those jobs are retired.
+
+## Security and operations
+
+Fixed HTTPS Wialon host; redirects refused; bounded request/overall extraction
+timeouts; sessions logged out in `finally`. No public RPC for sync or secrets.
+Password settings are System Manager-only. Run logs contain fixed status vocabulary,
+date, counts and finish time, never raw exceptions or source bodies. Source rows
+belong only in restricted telemetry records, not logs. Treat site backups as
+sensitive. Failed logs intentionally omit raw error detail; diagnose using reviewed
+configuration/schema and a controlled staging reproduction, not by logging tokens.
+
+## Local verification
+
+```sh
+python -m pip install . build
+python -m unittest discover -s tests -v
+python -m compileall -q bmg_controltech
+python -m build
+python tests/check_artifacts.py
+```
+
+Tests use anonymous synthetic fixtures and injected storage/transport/framework
+adapters; they do not authenticate against a vendor or tenant. Package checks
+verify both sdist and wheel include hooks, schemas and controllers. A passing local
+suite **does not prove** Bench install/migrate, MariaDB child persistence, Redis
+locks, Cloud worker execution, production permissions or live template scope.
+Those are explicit staging acceptance gates above. This app is v15-only.
