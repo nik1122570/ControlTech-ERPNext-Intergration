@@ -27,6 +27,18 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(target['ending_location'],'')
             self.assertEqual(target['starting_location'],'Demo yard')
 
+    def test_zero_timestamp_placeholder_child_stays_unknown(self):
+        from bmg_controltech.domain import activities
+        units,table=self.fixture()
+        row=table[0]['r'][0];child=row['r'][0]
+        row['t1']=row['t2']=child['t1']=child['t2']=0
+        row['c'][4]='0:00:00'
+        data=activities(units,table,[],'2024-01-02',0)[0]
+        self.assertEqual(data['duration_available'],0)
+        self.assertIsNone(data['working_seconds'])
+        child['t1']=1704142800
+        with self.assertRaises(ValueError):activities(units,table,[],'2024-01-02',0)
+
     def test_partial_report_not_zero(self):
         from bmg_controltech.domain import activities
         units,table=self.fixture()

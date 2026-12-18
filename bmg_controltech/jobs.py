@@ -3,7 +3,7 @@ import time
 import uuid
 from datetime import datetime
 import frappe
-from .domain import TZ, activities, due_days, location, local_time, project
+from .domain import TZ, activities, due_days, location, local_time, project, engine_values, controltech_type
 from .vendor import Client
 from .persistence import FrappeStore, upsert
 
@@ -111,7 +111,12 @@ def sync_activity(settings,day):
     with Client(settings.get_password('report_token')) as client:
         units = client.units()
         rows, total = client.report(day,units,settings.report_resource_id,settings.report_group_id)
+        engine_rows = client.engine_report(day,units,settings.report_resource_id,settings.report_group_id)
     payloads = activities(units,rows,machines,day,total)
+    engine = engine_values(units,engine_rows,day)
+    for payload in payloads:
+        payload.update(engine[payload['unit_id']])
+        payload['controltech_type'] = controltech_type(payload['machine_name'])
     # Missing unit groups are partial source, not a successfully completed day.
     if any(p['activity_status']=='Incomplete report' for p in payloads):
         raise ValueError('Partial report inventory')

@@ -312,6 +312,47 @@
         "fieldtype": "Long Text",
         "label": "Source Rows",
         "read_only": 1
+      },
+      {
+        "fieldname": "controltech_type",
+        "fieldtype": "Data",
+        "label": "Type Indicated in Controltech",
+        "read_only": 1,
+        "in_standard_filter": 1,
+        "description": "Explicit type from original Controltech unit name; HOWO/SHACMAN/FAW without a subtype are Truck. Unknown names require review."
+      },
+      {
+        "fieldname": "engine_hours_known",
+        "fieldtype": "Check",
+        "label": "Engine Hours Known",
+        "read_only": 1
+      },
+      {
+        "fieldname": "engine_hours",
+        "fieldtype": "Float",
+        "label": "Engine Hours",
+        "read_only": 1,
+        "precision": "6",
+        "depends_on": "eval:doc.engine_hours_known"
+      },
+      {
+        "fieldname": "engine_seconds",
+        "fieldtype": "Int",
+        "label": "Reported Engine Seconds",
+        "read_only": 1,
+        "depends_on": "eval:doc.engine_hours_known"
+      },
+      {
+        "fieldname": "engine_source",
+        "fieldtype": "Data",
+        "label": "Engine Hours Source",
+        "read_only": 1
+      },
+      {
+        "fieldname": "engine_source_rows",
+        "fieldtype": "Long Text",
+        "label": "Engine Source Rows",
+        "read_only": 1
       }
     ],
     "permissions": [
@@ -518,6 +559,41 @@
         "fieldtype": "Small Text",
         "label": "Reason",
         "read_only": 0
+      },
+      {
+        "fieldname": "controltech_type",
+        "fieldtype": "Data",
+        "label": "Type Indicated in Controltech",
+        "read_only": 1,
+        "in_standard_filter": 1,
+        "description": "Explicit type from original Controltech unit name; HOWO/SHACMAN/FAW without a subtype are Truck. Unknown names require review."
+      },
+      {
+        "fieldname": "engine_hours_known",
+        "fieldtype": "Check",
+        "label": "Engine Hours Known",
+        "read_only": 1
+      },
+      {
+        "fieldname": "engine_hours",
+        "fieldtype": "Float",
+        "label": "Engine Hours",
+        "read_only": 1,
+        "precision": "6",
+        "depends_on": "eval:doc.engine_hours_known"
+      },
+      {
+        "fieldname": "engine_seconds",
+        "fieldtype": "Int",
+        "label": "Reported Engine Seconds",
+        "read_only": 1,
+        "depends_on": "eval:doc.engine_hours_known"
+      },
+      {
+        "fieldname": "engine_source",
+        "fieldtype": "Data",
+        "label": "Engine Hours Source",
+        "read_only": 1
       }
     ],
     "permissions": [

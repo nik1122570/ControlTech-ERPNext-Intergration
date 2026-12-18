@@ -87,3 +87,22 @@ class Client:
         if isinstance(total,bool) or not isinstance(total,(int,float)) or total < 0 or int(total) != total:
             raise SourceError('Missing raw duration total')
         return rows, int(total)
+
+    def engine_report(self, day, units, resource, group):
+        start, end = window(day)
+        result = self.call('report/exec_report', {'reportResourceId':int(resource),'reportTemplateId':3,'reportObjectId':int(group),'reportObjectSecId':0,'reportObjectIdList':[u['id'] for u in units],'interval':{'from':start,'to':end,'flags':0},'tzOffset':10800,'lang':'en'})
+        tables = result['reportResult']['tables']
+        matches = [(i,t) for i,t in enumerate(tables) if t['name']=='unit_group_engine_hours']
+        if len(matches)!=1: raise SourceError('Missing engine table')
+        index, table = matches[0]
+        if table.get('header_type',[])[1:] != ['time_begin','time_end','location_begin','location_end','duration','absolute_eh_begin','absolute_eh_end','duration_move','duration_stay']:
+            raise SourceError('Unexpected engine schema')
+        count, rows = table['rows'], []
+        if not isinstance(count,int) or count<0: raise SourceError('Invalid engine row count')
+        while len(rows)<count:
+            end_row = min(len(rows)+199,count-1)
+            page = self.call('report/select_result_rows', {'tableIndex':index,'config':{'type':'range','data':{'from':len(rows),'to':end_row,'level':5,'rawValues':1,'unitInfo':1}}})
+            if not isinstance(page,list) or not page or len(page)>end_row-len(rows)+1:
+                raise SourceError('Incomplete engine rows')
+            rows.extend(page)
+        return rows

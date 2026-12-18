@@ -6,7 +6,7 @@ import zipfile
 required = {
     'bmg_controltech/hooks.py', 'bmg_controltech/modules.txt',
     'bmg_controltech/patches.txt', 'bmg_controltech/compatibility_schema.json',
-    'bmg_controltech/jobs.py', 'bmg_controltech/vendor.py',
+    'bmg_controltech/jobs.py', 'bmg_controltech/vendor.py', 'bmg_controltech/engine.py',
     'bmg_controltech/bmg_controltech/doctype/controltech_integration_settings/controltech_integration_settings.json',
     'bmg_controltech/bmg_controltech/doctype/controltech_integration_settings/controltech_integration_settings.py',
     'bmg_controltech/bmg_controltech/doctype/controltech_integration_run/controltech_integration_run.json',

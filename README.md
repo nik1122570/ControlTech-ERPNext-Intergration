@@ -1,6 +1,6 @@
 # BMG Controltech — Frappe v15 custom app
 
-**NOT DEPLOYED. Windows jobs remain unchanged.** This repository is an installable
+**CLOUD APP NOT DEPLOYED. Windows task schedules remain unchanged.** This repository is an installable
 application, not proof of an installed or running Frappe Cloud integration.
 No production reads/writes, cutover, scheduler changes or credential migration are
 performed by the local test suite. GitHub Actions only tests/builds packages.
@@ -18,7 +18,7 @@ performed by the local test suite. GitHub Actions only tests/builds packages.
 - Both workers share a site-namespaced Redis lock. Jobs time out at 30 minutes;
   locks expire after 35 minutes if the process dies. Queue IDs deduplicate jobs.
 - All units accessible to the selected token are paginated. A group identifier
-  supplies report context, **not** the inventory limit. Template 8 receives the
+  supplies report context, **not** the inventory limit. Templates 8 and 3 each receive the
   explicit complete unit ID list. Membership changes/duplicates abort extraction.
 - Writes use stable external keys and compare every intended value after reading
   the document back. Source activity, interval rows, draft projection and completion
@@ -33,6 +33,23 @@ are supported. Child counts, unit identity, day bounds and raw grand totals are
 checked. Absent rows abort the day's completion; no activation is not invented
 zero. Availability flags distinguish missing numeric values from database zero.
 A missing GPS fix retains the previous device timestamp and last-known position.
+
+Engine hours are fetched separately from existing template 3's
+`unit_group_engine_hours` duration column, never by modifying vendor templates.
+`engine_seconds` retains the reported duration sum; `engine_hours` is a read-only
+Float with precision 6. `engine_hours_known` is false for zero-duration placeholder
+rows without real timestamps. Valid timestamped zero is a known zero. Engine
+hours never replace Working-sensor, physical or variance hours. `engine_source`
+and source-only `engine_source_rows` retain provenance. Missing engine unit rows,
+changed column layout, invalid durations or out-of-day timestamps abort the pull.
+
+`controltech_type` (Type Indicated in Controltech) is derived conservatively from
+the original unit name: explicit Flatbed/Lowbed/Tipper or machine labels win;
+HOWO, SHACMAN or FAW alone mean Truck, not an invented body type. Names without
+an explicit supported type remain Unknown/Needs review. Original names and
+equipment registration mapping are preserved. The fields are added to both
+Controltech Daily Activity and Automatic Fleet Tracker. Existing sites must add
+the new fields before enabling this version; validation fails closed otherwise.
 
 Uses the existing Machine Location, Controltech Daily Activity, Controltech
 Activity Interval and Automatic Fleet Tracker field names. Registration matching

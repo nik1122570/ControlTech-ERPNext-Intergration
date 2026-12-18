@@ -1,5 +1,6 @@
 """Pure source normalization. Unknown telemetry is never evidence of zero."""
 import json
+from .engine import engine_values, controltech_type
 import math
 import re
 from datetime import datetime, timedelta
@@ -91,8 +92,11 @@ def activities(units, table, machines, day, total_seconds):
             if len(children) != row['d']:
                 raise ValueError('Incomplete intervals')
             if not row.get('t1'):
-                if children:
+                if row.get('t2') or duration(row['c'][4]) != 0:
                     raise ValueError('Invalid interval grouping')
+                for child in children:
+                    if child.get('t1') or child.get('t2') or child.get('d') or duration(child['c'][4]) != 0:
+                        raise ValueError('Invalid placeholder interval')
                 continue
             totals.append(duration(row['c'][4]))
             for child in children:
@@ -125,5 +129,7 @@ def project(source):
     last = max(intervals, key=lambda i:i['end_epoch']) if intervals else None
     known = bool(source.get('duration_available') and source.get('activity_status') == 'Reported activity' and source.get('working_seconds') is not None)
     result = {target:source.get(origin) for target,origin in {'source_activity':'name','unit_id':'unit_id','tracking_date':'activity_date','source_date':'activity_date','machine_name':'machine_name','equipment_machine':'equipment_machine','source_extracted_at':'extracted_at','source_timezone':'source_timezone','mapping_status':'mapping_status','source_activity_status':'activity_status','source_semantics':'source_semantics','source_run_id':'run_id'}.items()}
+    engine_known = bool(source.get('engine_hours_known') and source.get('engine_seconds') is not None)
+    result.update(engine_hours_known=int(engine_known), engine_seconds=source.get('engine_seconds') if engine_known else None, engine_hours=source['engine_seconds']/3600 if engine_known else None, engine_source=source.get('engine_source') or '', controltech_type=source.get('controltech_type') or controltech_type(source.get('machine_name')))
     result.update(gps_hours_known=int(known), working_seconds=source['working_seconds'] if known else None, gps_hours=source['working_seconds']/3600 if known else None, first_activity_at=first['begin_local'] if first else None, last_activity_at=last['end_local'] if last else None, starting_location=text(json.loads(first['source_row'])['c'][5]) if first else '', ending_location='', mileage_known=0, data_quality='Physical hours and mileage not provided by this feed; operational status requires review.')
     return result
