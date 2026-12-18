@@ -11,4 +11,11 @@ scheduler_events = {"cron": {
     "*/5 * * * *": ["bmg_controltech.jobs.enqueue_locations"],
     "0 * * * *": ["bmg_controltech.jobs.enqueue_activity"],
 }}
-# Deliberately no doc_events: existing source Server Scripts remain unchanged.
+# Only the new physical-hours reconciliation validate hook is registered.
+# Existing source Server Scripts remain unchanged; duplicate validation is
+# idempotent. Cloud jobs bypass validate and recompute reconciliation directly.
+doc_events = {
+    "Automatic Fleet Tracker": {
+        "validate": "bmg_controltech.reconciliation.validate_document",
+    },
+}

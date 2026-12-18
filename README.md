@@ -51,6 +51,44 @@ equipment registration mapping are preserved. The fields are added to both
 Controltech Daily Activity and Automatic Fleet Tracker. Existing sites must add
 the new fields before enabling this version; validation fails closed otherwise.
 
+### Physical hours reconciliation
+
+Physical Hours is manually entered on Automatic Fleet Tracker and remains editable
+(`physical_hours`, `physical_hours_known` labelled **Physical Hours Confirmed**).
+Variance is calculated only when the required source measurement and confirmed
+physical hours are both known: **Trucks use Controltech Engine Hours; heavy
+machines use Working Hours**. Unknown equipment types stay `Needs classification`
+and never receive a guessed basis. A positive Physical Hours entry auto-confirms;
+a genuine zero requires ticking Physical Hours Confirmed, so a missing figure is
+never treated as confirmed zero. `variance_basis`, `variance_basis_hours` (Float,
+precision 6), `variance_hours` (precision 6) and `variance_direction`
+(`Tracker Greater` / `Physical Greater` / `No Variance`) are server-maintained
+read-only fields. Negative physical hours are refused.
+
+The app registers one Frappe `doc_events` validate hook on Automatic Fleet Tracker
+(`bmg_controltech.reconciliation.validate_document`) to apply this logic to manual
+and legacy-writer saves. Existing legacy Server Scripts remain unchanged; their
+duplicate validation is idempotent. The cloud activity job persists records
+directly and bypasses document validate, so it preserves the existing manual
+physical fields and recomputes reconciliation itself after each source refresh
+(including when a unit's type or hours basis changes). `domain.project` no longer
+writes a stale data-quality sentence, so reconciliation owns the clear explanation.
+Manual operational status, reason, company, billing, standard Fleet Tracker and
+business operation hours are never updated by this app.
+
+### Daily Fleet Reconciliation Report
+
+The standard Script Report fixture `Daily Fleet Reconciliation Report` is shipped
+for Automatic Fleet Tracker in module `BMG Controltech` (JSON, Python and JS under
+`bmg_controltech/bmg_controltech/report/daily_fleet_reconciliation_report/`).
+It mirrors the live read-only query and filters: date range, Fleet Owner, Asset
+Group, Type Indicated in Controltech, Equipment Machine, Variance Direction,
+Exceptions Only and Missing Reason Only. Columns include Working Hours, Engine
+Hours, Physical Hours, Variance Basis, Basis Hours, Variance Hours, Variance
+Direction and Reason Required. Missing hours stay blank, never zero. Report roles
+are System Manager and Stock User. The packaging manifest includes the report
+Python, JSON and JavaScript assets.
+
 Uses the existing Machine Location, Controltech Daily Activity, Controltech
 Activity Interval and Automatic Fleet Tracker field names. Registration matching
 normalizes case/spacing only; collisions remain Ambiguous with no equipment link.
@@ -66,16 +104,19 @@ Server Scripts. Incompatible schemas fail explicitly for operator review.
 Fresh compatibility records are System Manager-readable only; grant any additional
 read roles after an access review. Existing audience permissions are untouched.
 
-There are deliberately **no document-event hooks**. Integration writes directly
-persist only these integration-owned records, bypassing existing source Server
-Script hooks to avoid a second projector. The app performs its own verified
-projection in the same transaction. Existing scripts remain active for other
-writers and existing live behavior is unchanged until cutover. Review this direct
-persistence policy on staging: it also bypasses custom document validations.
+The app deliberately has only the one Automatic Fleet Tracker `validate` document
+hook described above; there are no source-document hooks on Controltech Daily
+Activity. Integration writes directly persist only these integration-owned
+records, bypassing existing source Server Script hooks to avoid a second
+projector. The app performs its own verified projection and reconciliation in the
+same transaction. Existing scripts remain active for other writers and existing
+live behavior is unchanged until cutover. Review this direct persistence policy
+on staging: it also bypasses other custom document validations.
 Submitted/cancelled targets are never rewritten; a differing submitted projection
 blocks day completion and needs human review. No automation submits documents.
-Manual physical hours, operational status, reason, company, billing, standard
-Fleet Tracker and business operation hours are never updated by this app.
+Manual physical hours are preserved and reconciled by the job; operational status,
+reason, company, billing, standard Fleet Tracker and business operation hours are
+never updated by this app.
 
 ## Frappe Cloud deployment and cutover
 
@@ -139,7 +180,8 @@ python tests/check_artifacts.py
 
 Tests use anonymous synthetic fixtures and injected storage/transport/framework
 adapters; they do not authenticate against a vendor or tenant. Package checks
-verify both sdist and wheel include hooks, schemas and controllers. A passing local
+verify both sdist and wheel include hooks, schemas, controllers and the report
+Python/JSON/JavaScript fixture. A passing local
 suite **does not prove** Bench install/migrate, MariaDB child persistence, Redis
 locks, Cloud worker execution, production permissions or live template scope.
 Those are explicit staging acceptance gates above. This app is v15-only.

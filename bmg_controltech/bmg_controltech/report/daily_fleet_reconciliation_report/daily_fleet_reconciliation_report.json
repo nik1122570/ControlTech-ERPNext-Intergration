@@ -1,0 +1,20 @@
+{
+  "doctype": "Report",
+  "name": "Daily Fleet Reconciliation Report",
+  "report_name": "Daily Fleet Reconciliation Report",
+  "ref_doctype": "Automatic Fleet Tracker",
+  "report_type": "Script Report",
+  "is_standard": "Yes",
+  "module": "BMG Controltech",
+  "disabled": 0,
+  "add_total_row": 1,
+  "prepared_report": 0,
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "Stock User"
+    }
+  ]
+}

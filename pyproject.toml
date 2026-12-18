@@ -15,7 +15,7 @@ dependencies = ["requests>=2.31,<3", "tzdata>=2024.1"]
 include = ["bmg_controltech*"]
 
 [tool.setuptools.package-data]
-bmg_controltech = ["*.json", "*.txt", "**/*.json"]
+bmg_controltech = ["*.json", "*.txt", "**/*.json", "**/*.js"]
 
 [tool.bench.frappe-dependencies]
 frappe = ">=15.0.0,<16.0.0"

@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 import frappe
 from .domain import TZ, activities, due_days, location, local_time, project, engine_values, controltech_type
+from .reconciliation import reconcile_document
 from .vendor import Client
 from .persistence import FrappeStore, upsert
 
@@ -126,7 +127,16 @@ def sync_activity(settings,day):
         payload.update(source_resource=str(settings.report_resource_id),source_template='8',run_id=run_id,extracted_at=stamp)
         source = upsert(store,'Controltech Daily Activity',payload['activity_key'],payload)
         target = project(source)
+        existing = store.get('Automatic Fleet Tracker',payload['activity_key'])
+        if existing:
+            # Manual physical hours are editable on the target; preserve them
+            # across telemetry refreshes. Direct persistence bypasses validate,
+            # so reconcile explicitly after applying the new source measurements.
+            for field in ('physical_hours','physical_hours_known'):
+                if existing.get(field) is not None:
+                    target[field] = existing.get(field)
         target['last_synced_at'] = stamp
+        reconcile_document(target)
         upsert(store,'Automatic Fleet Tracker',payload['activity_key'],target)
     persisted = frappe.get_all('Controltech Daily Activity',filters={'activity_date':day},fields=['unit_id'],limit_page_length=0)
     if len(persisted) != len(units) or {p.unit_id for p in persisted} != {str(u['id']) for u in units}:
